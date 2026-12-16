@@ -101,6 +101,24 @@ struct SharedTheme {
     paper: Option<String>,
     #[serde(default = "default_material")]
     material: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    opacity: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    blur_px: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    specular: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    full_glass: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    depth: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    softness: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    radius: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    grain: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    yakamoz: Option<bool>,
     #[serde(default)]
     updated_at: u64,
 }
@@ -121,6 +139,15 @@ impl Default for SharedTheme {
             tint: Some("#110D0F".into()),
             paper: None,
             material: "matte".into(),
+            opacity: Some(0.45),
+            blur_px: Some(28.0),
+            specular: Some(0.65),
+            full_glass: Some(true),
+            depth: Some(9.0),
+            softness: Some(20.0),
+            radius: Some(16.0),
+            grain: Some(0.03),
+            yakamoz: Some(true),
             updated_at: now_ms(),
         }
     }
@@ -278,14 +305,7 @@ fn encode_share_code(theme: &SharedTheme) -> Result<String, String> {
     let pack = json!({
         "v": 2,
         "name": theme.name,
-        "theme": {
-            "base": theme.base,
-            "name": theme.name,
-            "accent": theme.accent,
-            "tint": theme.tint,
-            "paper": theme.paper,
-            "material": theme.material
-        }
+        "theme": theme
     });
     let raw = serde_json::to_vec(&pack).map_err(|e| e.to_string())?;
     let mut enc = DeflateEncoder::new(Vec::new(), Compression::best());
@@ -1089,6 +1109,8 @@ mod tests {
             tint: None,
             paper: Some("#F5EFE6".into()),
             material: "paper".into(),
+            opacity: None, blur_px: None, specular: None, full_glass: None,
+            depth: None, softness: None, radius: None, grain: None, yakamoz: None,
             updated_at: 0,
         };
         let code = encode_share_code(&t).unwrap();

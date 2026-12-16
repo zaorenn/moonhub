@@ -515,6 +515,63 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
+    /* Dynamic material-specific tuning sliders */
+    .mat-box {
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 10px 12px; margin-bottom: 10px; border-radius: 11px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .sl-row { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); }
+    .sl-top { display: flex; justify-content: space-between; align-items: center; }
+    .sl-top strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 15px; }
+
+    /* Real Full-App Neumorphism (Ceramic Silk Light & Graphite Clay Dark) */
+    [data-mat="neumorph"] {
+      --neu-d: 9px; --neu-b: 20px;
+      --neu-hi: rgba(255, 255, 255, 0.055); --neu-lo: rgba(6, 8, 12, 0.74);
+      --neu-edge: rgba(255, 255, 255, 0.045);
+      --neu-out: calc(var(--neu-d) * -1) calc(var(--neu-d) * -1) var(--neu-b) var(--neu-hi), var(--neu-d) var(--neu-d) var(--neu-b) var(--neu-lo), inset 0 0 0 1px var(--neu-edge);
+      --neu-in: inset calc(var(--neu-d) * 0.55) calc(var(--neu-d) * 0.55) calc(var(--neu-b) * 0.55) var(--neu-lo), inset calc(var(--neu-d) * -0.55) calc(var(--neu-d) * -0.55) calc(var(--neu-b) * 0.55) var(--neu-hi);
+      --neu-sm: calc(var(--neu-d) * -0.45) calc(var(--neu-d) * -0.45) calc(var(--neu-b) * 0.5) var(--neu-hi), calc(var(--neu-d) * 0.45) calc(var(--neu-d) * 0.45) calc(var(--neu-b) * 0.5) var(--neu-lo), inset 0 0 0 1px var(--neu-edge);
+    }
+    [data-mat="neumorph"][data-light="1"] {
+      --neu-hi: rgba(255, 255, 255, 0.90); --neu-lo: rgba(160, 173, 189, 0.52);
+      --neu-edge: rgba(255, 255, 255, 0.58);
+    }
+    [data-mat="neumorph"] :is(header, .hero, .panel, .card, .stat, .sys-row, .swatch) {
+      background: var(--bg) !important; border-color: transparent !important;
+      box-shadow: var(--neu-out) !important; backdrop-filter: none !important;
+    }
+    [data-mat="neumorph"] :is(.nav, .c-icon, .mat-box, .wcag, input[type="text"], input[type="password"], select, .sw) {
+      background: var(--bg) !important; border-color: transparent !important;
+      box-shadow: var(--neu-in) !important;
+    }
+    [data-mat="neumorph"] button:not(.primary):not(.sw):not(.swatch),
+    [data-mat="neumorph"] .nav button.on {
+      background: var(--bg) !important; border-color: transparent !important;
+      box-shadow: var(--neu-sm) !important;
+    }
+    [data-mat="neumorph"] .nav button:not(.on) { box-shadow: none !important; }
+    [data-mat="neumorph"] .swatch.active { box-shadow: var(--neu-out), 0 0 0 1.5px var(--accent) !important; }
+
+    /* Real Full-Window Liquid Glass */
+    [data-mat="glass"] body,
+    [data-mat="frost"] body {
+      background: radial-gradient(65% 60% at 18% 15%, color-mix(in srgb, var(--accent) 28%, #141926), transparent 65%),
+                  radial-gradient(60% 55% at 84% 24%, rgba(76, 141, 255, 0.24), transparent 65%),
+                  radial-gradient(70% 60% at 50% 92%, rgba(139, 92, 246, 0.22), #0a0d14 70%);
+      background-attachment: fixed;
+    }
+    [data-mat="glass"][data-full-glass="1"] :is(header, .hero, .panel, .card, .stat, .sys-row, .swatch, .mat-box, .wcag),
+    [data-mat="frost"][data-full-glass="1"] :is(header, .hero, .panel, .card, .stat, .sys-row, .swatch, .mat-box, .wcag) {
+      background: linear-gradient(155deg, rgba(255, 255, 255, calc(var(--glass-spec, 0.65) * 0.22)), rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, calc(var(--glass-spec, 0.65) * 0.09))),
+                  var(--glass-fill, rgba(16, 20, 30, 0.42)) !important;
+      backdrop-filter: blur(var(--glass-blur, 28px)) saturate(1.45) !important;
+      border-color: rgba(255, 255, 255, calc(var(--glass-spec, 0.65) * 0.24)) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-spec, 0.65) * 0.48)), 0 14px 36px rgba(0, 0, 0, 0.34) !important;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -637,10 +694,14 @@
             <select id="pick-material">
               <option value="matte">Matte Velvet</option>
               <option value="paper">Archival Paper</option>
+              <option value="neumorph">Neumorphism</option>
+              <option value="glass">Liquid Glass</option>
               <option value="frost">Soft Frost</option>
             </select>
           </label>
         </div>
+
+        <div class="mat-box" id="mat-controls"></div>
 
         <div class="wcag">
           <span>WCAG Okunabilirlik Kontrastı</span>
@@ -676,11 +737,12 @@
     };
 
     const PRESETS = [
-      { id: "blood", name: "Blood Moon Velvet", sub: "Noir Obsidian · Yakamoz", accent: "#E5383B", tint: "#0E0B0C", paper: null, material: "matte" },
-      { id: "paper", name: "Editorial Cream Paper", sub: "Arşiv Kağıdı · Sıfır Parlama", accent: "#B8452F", tint: null, paper: "#F5EFE6", material: "paper" },
-      { id: "nebula", name: "Nebula Matte Indigo", sub: "Derin İndigo · Mat Yüzey", accent: "#8B5CF6", tint: "#141024", paper: null, material: "matte" },
-      { id: "forest", name: "Forest Archival Matte", sub: "Yosun Arduvaz · Sakin Odak", accent: "#3FA372", tint: "#101613", paper: null, material: "matte" },
-      { id: "midnight", name: "Midnight Ink Slate", sub: "Gece Mürekkebi · Amber", accent: "#D9923B", tint: "#0D1217", paper: null, material: "matte" }
+      { id: "blood", name: "Blood Moon Velvet", sub: "Noir Obsidian · Yakamoz", accent: "#E5383B", tint: "#0E0B0C", paper: null, material: "matte", yakamoz: true, grain: 0.025, radius: 16 },
+      { id: "ceramic", name: "Ceramic Silk (Açık)", sub: "Apple Neumorphism · 12.8:1", accent: "#D93848", tint: null, paper: "#E7EBF0", material: "neumorph", depth: 9, softness: 20, radius: 20, yakamoz: false, grain: 0 },
+      { id: "graphite", name: "Graphite Clay (Koyu)", sub: "Apple Neumorphism · 13.1:1", accent: "#D93848", tint: "#22262C", paper: null, material: "neumorph", depth: 9, softness: 20, radius: 20, yakamoz: false, grain: 0 },
+      { id: "liquid", name: "Liquid Glass", sub: "Tüm Pencere Kristal Cam", accent: "#4C8DFF", tint: "#101624", paper: null, material: "glass", opacity: 0.34, blurPx: 30, specular: 0.72, fullGlass: true, radius: 18, yakamoz: false, grain: 0 },
+      { id: "paper", name: "Editorial Cream Paper", sub: "Arşiv Kağıdı · Sıfır Parlama", accent: "#B8452F", tint: null, paper: "#F5EFE6", material: "paper", grain: 0.055, radius: 14, yakamoz: false },
+      { id: "nebula", name: "Nebula Matte Indigo", sub: "Derin İndigo · Mat Yüzey", accent: "#8B5CF6", tint: "#141024", paper: null, material: "matte", yakamoz: true, grain: 0.025, radius: 16 }
     ];
 
     let state = { theme: null, system: null, apps: [], releases: {}, hasToken: false };
@@ -790,32 +852,52 @@
       return b ? (b / 1048576).toFixed(1) + " MB" : "";
     }
 
+    let lastThemeTs = -1;
     function applyVisualTheme(t) {
-      state.theme = t;
-      const isPaper = t.material === "paper" || Boolean(t.paper && luminance(t.paper) > 0.5);
-      const bg = isPaper ? (t.paper || "#F5EFE6") : (t.tint || "#0E0B0C");
-      const accent = t.accent || "#E5383B";
+      state.theme = {
+        opacity: 0.38, blurPx: 28, specular: 0.68, fullGlass: true,
+        depth: 9, softness: 20, radius: 16, grain: 0.03, yakamoz: true,
+        ...t
+      };
+      lastThemeTs = state.theme.updatedAt || 0;
+      const cur = state.theme;
+      const mat = cur.material || "matte";
+      const bg = (mat === "paper" || (mat === "neumorph" && cur.paper)) ? (cur.paper || "#E7EBF0") : (cur.tint || "#0E0B0C");
+      const isLight = luminance(bg) > 0.5;
+      const accent = cur.accent || "#E5383B";
       accentRgb = hexToRgb(accent);
-      const root = document.documentElement.style;
+      const html = document.documentElement;
+      const root = html.style;
 
-      if (isPaper) {
+      html.setAttribute("data-mat", mat);
+      html.setAttribute("data-light", isLight ? "1" : "0");
+      html.setAttribute("data-full-glass", cur.fullGlass !== false ? "1" : "0");
+
+      const [br, bgc, bb] = hexToRgb(bg);
+      root.setProperty("--radius", `${Math.round(cur.radius || 16)}px`);
+      root.setProperty("--neu-d", `${Math.round(cur.depth || 9)}px`);
+      root.setProperty("--neu-b", `${Math.round(cur.softness || 20)}px`);
+      root.setProperty("--glass-blur", `${Math.round(cur.blurPx ?? 28)}px`);
+      root.setProperty("--glass-spec", String((cur.specular ?? 0.68).toFixed(2)));
+      root.setProperty("--glass-fill", `rgba(${br},${bgc},${bb},${(cur.opacity ?? 0.38).toFixed(2)})`);
+
+      if (isLight) {
         root.setProperty("--bg", bg);
-        root.setProperty("--surface", shiftHex(bg, -6));
-        root.setProperty("--surface-2", shiftHex(bg, -13));
-        root.setProperty("--ink", "#2C221E");
-        root.setProperty("--muted", "#685951");
-        root.setProperty("--faint", "#8A7B72");
+        root.setProperty("--surface", mat === "neumorph" ? bg : shiftHex(bg, -6));
+        root.setProperty("--surface-2", mat === "neumorph" ? bg : shiftHex(bg, -13));
+        root.setProperty("--ink", mat === "neumorph" ? "#1B2028" : "#2C221E");
+        root.setProperty("--muted", mat === "neumorph" ? "#525C68" : "#685951");
+        root.setProperty("--faint", mat === "neumorph" ? "#7A8594" : "#8A7B72");
         root.setProperty("--border", "rgba(44, 34, 30, 0.14)");
         root.setProperty("--border-hi", "rgba(44, 34, 30, 0.26)");
         root.setProperty("--shadow", "0 10px 26px rgba(44, 34, 30, 0.09)");
         root.setProperty("--inset", "inset 0 1px 0 rgba(255, 255, 255, 0.7)");
-        root.setProperty("--grain-op", "0.055");
+        root.setProperty("--grain-op", String((mat === "neumorph" ? 0 : (cur.grain ?? 0.055)).toFixed(3)));
         root.setProperty("--sky-op", "0");
       } else {
-        const [br, bgc, bb] = hexToRgb(bg);
         root.setProperty("--bg", bg);
-        root.setProperty("--surface", `rgba(${Math.min(255, br + 12)},${Math.min(255, bgc + 10)},${Math.min(255, bb + 12)},0.86)`);
-        root.setProperty("--surface-2", `rgba(${Math.min(255, br + 22)},${Math.min(255, bgc + 19)},${Math.min(255, bb + 22)},0.92)`);
+        root.setProperty("--surface", mat === "neumorph" ? bg : `rgba(${Math.min(255, br + 12)},${Math.min(255, bgc + 10)},${Math.min(255, bb + 12)},0.86)`);
+        root.setProperty("--surface-2", mat === "neumorph" ? bg : `rgba(${Math.min(255, br + 22)},${Math.min(255, bgc + 19)},${Math.min(255, bb + 22)},0.92)`);
         root.setProperty("--ink", "#F3ECEE");
         root.setProperty("--muted", "#A89FA2");
         root.setProperty("--faint", "#7B7275");
@@ -823,21 +905,107 @@
         root.setProperty("--border-hi", "rgba(255, 255, 255, 0.18)");
         root.setProperty("--shadow", "0 14px 36px rgba(0, 0, 0, 0.44)");
         root.setProperty("--inset", "inset 0 1px 0 rgba(255, 255, 255, 0.065)");
-        root.setProperty("--grain-op", "0.025");
-        root.setProperty("--sky-op", "1");
+        root.setProperty("--grain-op", String((mat === "neumorph" || mat === "glass" ? 0 : (cur.grain ?? 0.025)).toFixed(3)));
+        root.setProperty("--sky-op", (mat === "matte" && cur.yakamoz !== false) ? "1" : "0");
       }
       root.setProperty("--accent", accent);
       root.setProperty("--accent-2", shiftHex(accent, 34));
-      root.setProperty("--accent-soft", `rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},${isPaper ? 0.13 : 0.16})`);
+      root.setProperty("--accent-soft", `rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},${isLight ? 0.13 : 0.16})`);
 
       document.getElementById("pick-accent").value = accent.toLowerCase();
       document.getElementById("pick-surface").value = bg.toLowerCase();
-      document.getElementById("pick-material").value = t.material || "matte";
-      document.getElementById("active-mat-pill").textContent = `${t.name || "Özel"} · ${t.material || "matte"}`;
+      document.getElementById("pick-material").value = mat;
+      document.getElementById("active-mat-pill").textContent = `${cur.name || "Özel"} · ${mat}`;
 
-      const cr = contrastRatio(bg, isPaper ? "#2C221E" : "#F3ECEE").toFixed(1);
+      const cr = contrastRatio(bg, isLight ? (mat === "neumorph" ? "#1B2028" : "#2C221E") : "#F3ECEE").toFixed(1);
       document.getElementById("wcag-val").textContent = `${cr}:1 (${cr >= 7 ? "AAA" : cr >= 4.5 ? "AA" : "Düşük"})`;
       renderSwatches();
+      renderMaterialControls();
+    }
+
+    function renderMaterialControls() {
+      const box = document.getElementById("mat-controls");
+      const mat = document.getElementById("pick-material").value;
+      const t = state.theme || {};
+      const slider = (id, label, min, max, step, val, fmt) => `
+        <label class="sl-row">
+          <span class="sl-top"><span>${label}</span><strong id="v-${id}">${fmt(val)}</strong></span>
+          <input type="range" id="r-${id}" min="${min}" max="${max}" step="${step}" value="${val}" />
+        </label>`;
+      const toggle = (id, label, on) => `
+        <div class="sl-top" style="font-size:11.5px;color:var(--ink);padding-top:2px;">
+          <span>${label}</span>
+          <button type="button" class="sw ${on ? "on" : ""}" id="t-${id}"></button>
+        </div>`;
+
+      if (mat === "glass" || mat === "frost") {
+        box.innerHTML =
+          slider("opacity", "Cam Saydamlığı (Opaklık)", 0.12, 0.96, 0.02, t.opacity ?? 0.34, v => Math.round(v * 100) + "%") +
+          slider("blurPx", "Cam Bulanıklığı (Blur)", 0, 48, 2, t.blurPx ?? 30, v => Math.round(v) + " px") +
+          slider("specular", "Kenar Parıltısı (Specular)", 0, 1, 0.05, t.specular ?? 0.72, v => Math.round(v * 100) + "%") +
+          slider("radius", "Köşe Yuvarlaklığı", 8, 28, 1, t.radius ?? 18, v => Math.round(v) + " px") +
+          toggle("fullGlass", "Tüm pencereyi cam yap", t.fullGlass !== false);
+      } else if (mat === "neumorph") {
+        box.innerHTML =
+          slider("depth", "Kabartma Derinliği", 2, 18, 1, t.depth ?? 9, v => Math.round(v) + " px") +
+          slider("softness", "Gölge Yumuşaklığı", 6, 36, 1, t.softness ?? 20, v => Math.round(v) + " px") +
+          slider("radius", "Köşe Yuvarlaklığı", 8, 28, 1, t.radius ?? 20, v => Math.round(v) + " px");
+      } else if (mat === "paper") {
+        box.innerHTML =
+          slider("grain", "Kağıt Dokusu (Grain)", 0, 0.14, 0.005, t.grain ?? 0.055, v => (Math.round(v * 1000) / 10) + "%") +
+          slider("radius", "Köşe Yuvarlaklığı", 8, 28, 1, t.radius ?? 14, v => Math.round(v) + " px");
+      } else {
+        box.innerHTML =
+          slider("grain", "Yüzey Dokusu (Grain)", 0, 0.12, 0.005, t.grain ?? 0.025, v => (Math.round(v * 1000) / 10) + "%") +
+          slider("radius", "Köşe Yuvarlaklığı", 8, 28, 1, t.radius ?? 16, v => Math.round(v) + " px") +
+          toggle("yakamoz", "Yakamoz & Yıldızlar", t.yakamoz !== false);
+      }
+
+      const bindR = (id, fmt) => {
+        const el = document.getElementById("r-" + id);
+        if (!el) return;
+        el.oninput = () => {
+          const val = parseFloat(el.value);
+          state.theme[id] = val;
+          document.getElementById("v-" + id).textContent = fmt(val);
+          applyVisualLiveOnly();
+        };
+      };
+      bindR("opacity", v => Math.round(v * 100) + "%");
+      bindR("blurPx", v => Math.round(v) + " px");
+      bindR("specular", v => Math.round(v * 100) + "%");
+      bindR("depth", v => Math.round(v) + " px");
+      bindR("softness", v => Math.round(v) + " px");
+      bindR("radius", v => Math.round(v) + " px");
+      bindR("grain", v => (Math.round(v * 1000) / 10) + "%");
+
+      const bindT = (id) => {
+        const el = document.getElementById("t-" + id);
+        if (!el) return;
+        el.onclick = () => {
+          state.theme[id] = !(state.theme[id] !== false);
+          el.classList.toggle("on", state.theme[id]);
+          applyVisualLiveOnly();
+        };
+      };
+      bindT("fullGlass");
+      bindT("yakamoz");
+    }
+
+    function applyVisualLiveOnly() {
+      const t = state.theme;
+      const root = document.documentElement.style;
+      const bg = document.getElementById("pick-surface").value;
+      const [br, bgc, bb] = hexToRgb(bg);
+      root.setProperty("--radius", `${Math.round(t.radius || 16)}px`);
+      root.setProperty("--neu-d", `${Math.round(t.depth || 9)}px`);
+      root.setProperty("--neu-b", `${Math.round(t.softness || 20)}px`);
+      root.setProperty("--glass-blur", `${Math.round(t.blurPx ?? 28)}px`);
+      root.setProperty("--glass-spec", String((t.specular ?? 0.68).toFixed(2)));
+      root.setProperty("--glass-fill", `rgba(${br},${bgc},${bb},${(t.opacity ?? 0.34).toFixed(2)})`);
+      root.setProperty("--grain-op", String((t.grain ?? 0).toFixed(3)));
+      root.setProperty("--sky-op", (t.material === "matte" && t.yakamoz !== false) ? "1" : "0");
+      document.documentElement.setAttribute("data-full-glass", t.fullGlass !== false ? "1" : "0");
     }
 
     function renderSwatches() {
@@ -845,8 +1013,9 @@
       box.innerHTML = "";
       PRESETS.forEach(p => {
         const bg = p.paper || p.tint;
+        const curBg = state.theme ? ((state.theme.paper && (state.theme.material === "paper" || state.theme.material === "neumorph")) ? state.theme.paper : state.theme.tint) : "";
         const active = state.theme &&
-          (state.theme.accent || "").toLowerCase() === p.accent.toLowerCase() &&
+          (curBg || "").toLowerCase() === (bg || "").toLowerCase() &&
           (state.theme.material || "matte") === p.material;
         const btn = document.createElement("button");
         btn.className = "swatch" + (active ? " active" : "");
@@ -857,7 +1026,7 @@
           </span>
           <span class="badge">${p.material}</span>
         `;
-        btn.onclick = () => pushTheme({ v: 1, base: p.id === "blood" ? "blood" : "new", name: p.name, accent: p.accent, tint: p.tint, paper: p.paper, material: p.material });
+        btn.onclick = () => pushTheme({ v: 1, base: p.id === "blood" ? "blood" : "new", ...p });
         box.appendChild(btn);
       });
     }
@@ -972,7 +1141,7 @@
       state.hasToken = data.hasToken;
       state.releases = data.releases || {};
       document.getElementById("stat-backups").textContent = String(data.backups.count);
-      applyVisualTheme(data.theme);
+      if ((data.theme.updatedAt || 0) !== lastThemeTs) applyVisualTheme(data.theme);
       renderApps();
       renderSystem();
     }
@@ -1015,11 +1184,27 @@
       showToast(d.ok ? "Ekosistem yedeği alındı" : d.error);
       loadStatus();
     };
+    document.getElementById("pick-material").onchange = () => {
+      state.theme.material = document.getElementById("pick-material").value;
+      document.documentElement.setAttribute("data-mat", state.theme.material);
+      renderMaterialControls();
+      applyVisualLiveOnly();
+    };
     document.getElementById("btn-apply-custom").onclick = () => {
       const mat = document.getElementById("pick-material").value;
       const surf = document.getElementById("pick-surface").value.toUpperCase();
       const acc = document.getElementById("pick-accent").value.toUpperCase();
-      pushTheme({ v: 1, base: "new", name: mat === "paper" ? "Özel Arşiv Kağıdı" : "Özel Mat Tema", accent: acc, tint: mat === "paper" ? null : surf, paper: mat === "paper" ? surf : null, material: mat });
+      const isLt = luminance(surf) > 0.5;
+      pushTheme({
+        ...state.theme,
+        v: 1,
+        base: "new",
+        name: mat === "paper" ? "Özel Arşiv Kağıdı" : mat === "neumorph" ? (isLt ? "Ceramic Silk" : "Graphite Clay") : mat === "glass" ? "Liquid Glass" : "Özel Mat Tema",
+        accent: acc,
+        tint: (mat === "paper" || (mat === "neumorph" && isLt)) ? null : surf,
+        paper: (mat === "paper" || (mat === "neumorph" && isLt)) ? surf : null,
+        material: mat
+      });
     };
     document.getElementById("btn-export").onclick = async () => {
       const d = await (await fetch("/api/pack/export", { method: "POST" })).json();
