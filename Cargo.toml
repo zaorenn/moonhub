@@ -1,0 +1,24 @@
+[package]
+name = "moonhub"
+version = "0.1.0"
+edition = "2021"
+description = "MoonHub — Modular storefront, update center, shared theme studio, and system controller for the FoolMoon Ecosystem"
+license = "MIT"
+repository = "https://github.com/zaorenn/moonhub"
+
+[[bin]]
+name = "moonhub"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+base64 = "0.22"
+ureq = { version = "3", features = ["json"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

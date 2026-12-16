@@ -1,0 +1,13 @@
+{
+  "id": "moonhub",
+  "name": "MoonHub",
+  "version": "0.1.0",
+  "tagline": "FoolMoon Ekosistemi — Modüler Mağaza, Tema Stüdyosu & Kontrol Merkezi",
+  "exe": "moonhub.exe",
+  "dir": "MoonHub",
+  "repo": "zaorenn/moonhub",
+  "shortcutOption": "none",
+  "shortcutLabel": "",
+  "shortcutDesc": "",
+  "pipe": ""
+}

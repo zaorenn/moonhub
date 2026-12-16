@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoonHub</title>
+  <style>
+    :root {
+      --bg: #0e0b0c;
+      --bg-hi: #161113;
+      --surface: rgba(24, 19, 21, 0.88);
+      --surface-2: rgba(34, 27, 30, 0.92);
+      --ink: #f3ecee;
+      --muted: #a69c9f;
+      --faint: #756c6f;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-hi: rgba(255, 255, 255, 0.16);
+      --accent: #e5383b;
+      --accent-2: #ff6b5e;
+      --accent-soft: rgba(229, 56, 59, 0.15);
+      --ok: #3fb950;
+      --radius: 16px;
+      --ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --inset: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+      --grain-op: 0.03;
+      --sky-op: 1;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body.ready {
+      transition: background 220ms var(--ease), color 220ms var(--ease);
+    }
+
+    /* Signature FoolMoon night sky & yakamoz sea canvas */
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--sky-op);
+      transition: opacity 280ms var(--ease);
+    }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(ellipse 82% 72% at 50% 35%, transparent 48%, rgba(0, 0, 0, 0.44));
+      opacity: var(--sky-op);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--grain-op);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      z-index: 2;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 5;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px 26px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--inset), var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--inset);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 11px;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid var(--border);
+    }
+    .nav button {
+      height: 30px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 550;
+      box-shadow: none;
+    }
+    .nav button:hover { color: var(--ink); }
+    .nav button.on {
+      background: var(--surface-2);
+      color: var(--ink);
+      box-shadow: var(--inset), 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .h-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--faint);
+    }
+    .dot.live {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.2);
+    }
+    .dot.acc { background: var(--accent); }
+
+    /* Signature FoolMoon buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+      height: 33px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: var(--inset);
+      transition: transform 120ms var(--ease), filter 150ms, border-color 150ms, background 150ms;
+    }
+    button:hover { border-color: var(--border-hi); filter: brightness(1.06); }
+    button:active { transform: translateY(1px) scale(0.99); }
+    button.primary {
+      position: relative;
+      overflow: hidden;
+      border-color: transparent;
+      color: #fff;
+      background: radial-gradient(120% 90% at 30% 0, color-mix(in srgb, var(--accent-2) 78%, #fff) 0, transparent 58%),
+                  linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 16px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    button.cta::after {
+      content: "";
+      position: absolute;
+      top: -40%; bottom: -40%; left: 0; width: 42%;
+      transform: translateX(-160%) skewX(-20deg);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      animation: glint 3.2s cubic-bezier(.4, 0, .2, 1) 1.4s 1 both;
+    }
+    @keyframes glint { to { transform: translateX(360%) skewX(-20deg); } }
+    button.ghost { background: transparent; box-shadow: none; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+    /* Hero banner */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 24px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--inset), var(--shadow);
+    }
+    .hero h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 600px;
+      line-height: 1.5;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 12px;
+      flex: none;
+    }
+    .stat {
+      min-width: 112px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: var(--inset);
+    }
+    .stat strong { display: block; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
+    .stat span { font-size: 11px; color: var(--muted); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.42fr 0.92fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--inset), var(--shadow);
+    }
+    .p-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .p-head h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    .p-head small { font-size: 11.5px; color: var(--muted); }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--inset);
+      transition: border-color 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .card:hover { border-color: var(--border-hi); }
+
+    .c-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .c-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      display: grid;
+      place-items: center;
+      flex: none;
+      color: var(--accent-2);
+    }
+    .c-title {
+      flex: 1;
+      min-width: 0;
+    }
+    .c-title b {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .c-title span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .badge.ok {
+      background: rgba(63, 185, 80, 0.14);
+      color: var(--ok);
+    }
+
+    .c-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--muted);
+      min-height: 52px;
+    }
+
+    .c-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--faint);
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+    .c-meta strong { color: var(--muted); font-weight: 550; }
+
+    .c-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .c-actions button { flex: 1; min-width: 0; height: 31px; padding: 0 9px; font-size: 11.5px; white-space: nowrap; }
+
+    /* System switches — signature FoolMoon liquid stretch */
+    .sys-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .sys-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: var(--inset);
+    }
+    .sys-row b { display: block; font-size: 13px; font-weight: 600; }
+    .sys-row small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.38; }
+
+    .sw {
+      width: 38px;
+      height: 22px;
+      min-width: 38px;
+      padding: 0;
+      border-radius: 11px;
+      border: 0;
+      background: rgba(128, 128, 128, 0.28);
+      position: relative;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      transition: background 160ms var(--ease);
+    }
+    .sw::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      transition: transform 220ms var(--ease);
+    }
+    .sw.on { background: var(--accent); }
+    .sw.on::after { transform: translateX(16px); }
+
+    /* Swatches */
+    .swatches { display: flex; flex-direction: column; gap: 7px; margin-bottom: 13px; }
+    .swatch {
+      width: 100%;
+      height: auto;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 11px;
+      text-align: left;
+    }
+    .swatch.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), var(--inset);
+    }
+    .sw-l { display: flex; align-items: center; gap: 10px; }
+    .chip {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      display: grid;
+      place-items: center;
+    }
+    .chip i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .sw-t { display: block; font-size: 12.5px; font-weight: 600; }
+    .sw-s { display: block; font-size: 11px; color: var(--muted); }
+
+    .row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 10px; }
+    .field { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      height: 33px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, select:focus { border-color: var(--accent); }
+    input[type="color"] {
+      width: 100%;
+      height: 33px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    .wcag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .wcag strong { color: var(--ink); }
+    .div { height: 1px; background: var(--border); margin: 14px 0; }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 22px;
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-size: 12.5px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+      z-index: 40;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div>
+
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8.5 8.5 0 1 0 10 10Z" fill="var(--accent)"/>
+          </svg>
+        </div>
+        <div>
+          <h1>MoonHub</h1>
+          <p>FoolMoon Ekosistemi · Modüler Mağaza &amp; Kontrol Merkezi</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="on" data-tab="apps">Uygulamalar</button>
+        <button data-tab="system">Windows &amp; Sistem</button>
+      </nav>
+
+      <div class="h-actions">
+        <div class="pill"><span class="dot live"></span><span id="eco-count">Yükleniyor…</span></div>
+        <button id="btn-check-rel">Güncellemeleri Denetle</button>
+        <button id="btn-backup" class="ghost">Yedek Al</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h2>Yalnızca istediğin araçları kur. Hepsi tek ruhla çalışsın.</h2>
+        <p>Her FoolMoon uygulaması bağımsız bir üründür. Yan yana kurulduğunda ortak mat/kağıt temalar, Named Pipe dosya araması, Peek 3B ön izleme ve güvenli Windows kısayollarıyla kendiliğinden bütünleşir.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong id="stat-installed">—</strong><span>Kurulu Uygulama</span></div>
+        <div class="stat"><strong id="stat-ram">—</strong><span>Toplam Canlı RAM</span></div>
+        <div class="stat"><strong id="stat-backups">—</strong><span>Yerel Yedek</span></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <main>
+        <section class="panel" id="tab-apps">
+          <div class="p-head">
+            <h3>Ekosistem Ürünleri</h3>
+            <small>Her biri bağımsız .exe kurulumu · GitHub Releases üzerinden tek tık</small>
+          </div>
+          <div class="apps-grid" id="apps-grid"></div>
+        </section>
+
+        <section class="panel hidden" id="tab-system">
+          <div class="p-head">
+            <h3>Windows Entegrasyonu &amp; Kısayol Devralma</h3>
+            <small>İstediğin zaman tek tıkla geri alınır · Diğer tüm kombinasyonlar korunur</small>
+          </div>
+          <div class="sys-list">
+            <div class="sys-row">
+              <div>
+                <b>Win Tuşu → FoolMoon Launcher</b>
+                <small>Tek başına Win basışında Başlat menüsü yerine Launcher açılır. Win+Tab, Win+D, Win+E, Win+L, Win+Shift+S, Win+V ve tam ekran oyunlar bozulmaz.</small>
+              </div>
+              <button class="sw" id="sw-win" aria-label="Win tuşu"></button>
+            </div>
+            <div class="sys-row">
+              <div>
+                <b>Ctrl+Shift+Esc → MoonTask</b>
+                <small>Yalnızca tam Ctrl+Shift+Esc kombinasyonunu yakalayıp MoonTask'i açar. Esc, Ctrl+Esc, Shift+Esc, Ctrl+Shift+Tab ve Ctrl+Alt+Del dokunulmaz.</small>
+              </div>
+              <button class="sw" id="sw-tm" aria-label="Ctrl+Shift+Esc"></button>
+            </div>
+            <div class="sys-row">
+              <div>
+                <b>MoonBrowser Otomatik RAM Koruması (350 MB)</b>
+                <small>Arka planda sessiz çalışarak tarayıcı soğuk bellek sayfalarını periyodik kırpar; onlarca sekme açıkken bile RAM'i MB bandında tutar.</small>
+              </div>
+              <button class="sw" id="sw-guard" aria-label="RAM Koruması"></button>
+            </div>
+          </div>
+
+          <div class="div"></div>
+          <div class="p-head" style="margin-bottom:8px;">
+            <h3>Özel Repo Erişimi (İsteğe Bağlı)</h3>
+            <small id="tok-state">Genel (public) mod</small>
+          </div>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.45;">
+            Repolar private iken kendi GitHub token'ını yalnızca bu bilgisayarda kaydedip tek tıkla indirip güncelleyebilirsin. Repolar public olduğunda herkes tokensiz indirir.
+          </p>
+          <div class="row" style="margin-bottom:0;">
+            <input type="password" id="tok-input" placeholder="ghp_... veya github_pat_... (yalnızca yerelde saklanır)" />
+            <button id="btn-tok-save" class="primary">Kaydet</button>
+            <button id="btn-tok-clear" class="ghost">Temizle</button>
+          </div>
+        </section>
+      </main>
+
+      <aside class="panel">
+        <div class="p-head">
+          <h3>Ortak Tema &amp; Materyal Stüdyosu</h3>
+          <small id="active-mat-pill">4 uygulamaya anında yayılır</small>
+        </div>
+
+        <div class="swatches" id="swatches"></div>
+
+        <div class="row">
+          <label class="field">
+            Vurgu
+            <input type="color" id="pick-accent" value="#e5383b" />
+          </label>
+          <label class="field">
+            Yüzey
+            <input type="color" id="pick-surface" value="#0e0b0c" />
+          </label>
+          <label class="field">
+            Materyal
+            <select id="pick-material">
+              <option value="matte">Matte Velvet</option>
+              <option value="paper">Archival Paper</option>
+              <option value="frost">Soft Frost</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="wcag">
+          <span>WCAG Okunabilirlik Kontrastı</span>
+          <strong id="wcag-val">—</strong>
+        </div>
+
+        <button id="btn-apply-custom" class="primary cta" style="width:100%;">Özel Temayı Tüm Ekosisteme Uygula</button>
+
+        <div class="div"></div>
+        <div class="p-head" style="margin-bottom:8px;">
+          <h3>1-Tık Paylaşım (.moonpack v2)</h3>
+          <small>foolmoon://pack/…</small>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="pack-input" placeholder="foolmoon://pack/... kodunu yapıştır veya üret" />
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <button id="btn-export" style="flex:1;">Kod Üret</button>
+          <button id="btn-import" class="primary" style="flex:1;">Uygula</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ICONS = {
+      launcher: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5Z"/></svg>`,
+      moonfiles: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><circle cx="15" cy="13" r="2.2"/></svg>`,
+      moontask: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>`,
+      moonbrowser: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 9.5h17M3.5 14.5h17"/></svg>`
+    };
+
+    const PRESETS = [
+      { id: "blood", name: "Blood Moon Velvet", sub: "Noir Obsidian · Yakamoz", accent: "#E5383B", tint: "#0E0B0C", paper: null, material: "matte" },
+      { id: "paper", name: "Editorial Cream Paper", sub: "Arşiv Kağıdı · Sıfır Parlama", accent: "#B8452F", tint: null, paper: "#F5EFE6", material: "paper" },
+      { id: "nebula", name: "Nebula Matte Indigo", sub: "Derin İndigo · Mat Yüzey", accent: "#8B5CF6", tint: "#141024", paper: null, material: "matte" },
+      { id: "forest", name: "Forest Archival Matte", sub: "Yosun Arduvaz · Sakin Odak", accent: "#3FA372", tint: "#101613", paper: null, material: "matte" },
+      { id: "midnight", name: "Midnight Ink Slate", sub: "Gece Mürekkebi · Amber", accent: "#D9923B", tint: "#0D1217", paper: null, material: "matte" }
+    ];
+
+    let state = { theme: null, system: null, apps: [], releases: {}, hasToken: false };
+    let accentRgb = [229, 56, 59];
+
+    /* Signature FoolMoon night sky & yakamoz sea canvas (matches onboarding/sky.ts) */
+    (function initSky() {
+      const c = document.getElementById("scene");
+      const ctx = c.getContext("2d");
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let w = 1, h = 1, stars = [], glints = [];
+      const rand = (a, b) => a + Math.random() * (b - a);
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = Math.max(1, window.innerWidth);
+        h = Math.max(1, window.innerHeight);
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stars = Array.from({ length: Math.round((w * h) / 9500) }, () => ({
+          x: Math.random() * w, y: Math.random() * h * 0.78,
+          r: rand(0.35, 1.25), tw: rand(0.5, 1.8), ph: rand(0, 6.28)
+        }));
+        if (!glints.length) {
+          glints = Array.from({ length: 110 }, () => ({
+            u: (Math.random() < 0.5 ? -1 : 1) * Math.random() ** 1.5,
+            v: Math.random() ** 1.3, len: rand(0.5, 1), sp: rand(1.1, 3.2), ph: rand(0, 6.28)
+          }));
+        }
+      }
+      function draw(now) {
+        const t = now / 1000;
+        ctx.clearRect(0, 0, w, h);
+        const H = h * 0.80;
+        const [r, g, b] = accentRgb;
+        const lr = Math.round(r + (255 - r) * 0.72), lg = Math.round(g + (255 - g) * 0.72), lb = Math.round(b + (255 - b) * 0.72);
+        for (const s of stars) {
+          const al = still ? 0.35 : (0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.tw + s.ph))) * 0.55;
+          ctx.fillStyle = `rgba(255,244,240,${(al * Math.min(1, (H - s.y) / 60)).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+        }
+        const sea = ctx.createLinearGradient(0, H, 0, h);
+        sea.addColorStop(0, "rgba(10,7,8,0.85)");
+        sea.addColorStop(1, "rgba(4,2,3,0.96)");
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, H, w, h - H);
+        const line = ctx.createLinearGradient(0, 0, w, 0);
+        line.addColorStop(0, "transparent");
+        line.addColorStop(0.5, `rgba(${lr},${lg},${lb},0.28)`);
+        line.addColorStop(1, "transparent");
+        ctx.fillStyle = line;
+        ctx.fillRect(0, H - 0.5, w, 1);
+        for (const gl of glints) {
+          const y = H + 3 + gl.v ** 1.3 * (h - H - 6);
+          const x = w * 0.5 + gl.u * (40 + gl.v * 210);
+          const f = still ? 0.5 : Math.sin(t * gl.sp + gl.ph);
+          const al = (f > 0 ? f ** 3 : 0) * (1 - Math.abs(gl.u)) * (1 - gl.v * 0.4) * 0.65;
+          if (al < 0.02) continue;
+          const len = (2 + gl.v * 14) * gl.len;
+          ctx.fillStyle = `rgba(${r},${g},${b},${(al * 0.28).toFixed(3)})`;
+          ctx.fillRect(x - len * 0.7, y - 1.2, len * 1.4, 2.4);
+          ctx.fillStyle = `rgba(${lr},${lg},${lb},${al.toFixed(3)})`;
+          ctx.fillRect(x - len / 2, y - 0.5, len, 1);
+        }
+      }
+      let last = 0;
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (document.hidden || now - last < 48) return;
+        last = now;
+        draw(now);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+      if (still) draw(0); else requestAnimationFrame(loop);
+    })();
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function hexToRgb(hex) {
+      const c = (hex || "#0e0b0c").replace("#", "");
+      const n = parseInt(c.length === 3 ? c.split("").map(x => x + x).join("") : c, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function luminance(hex) {
+      const [r, g, b] = hexToRgb(hex).map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    function contrastRatio(a, b) {
+      const l1 = luminance(a), l2 = luminance(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function shiftHex(hex, delta) {
+      const [r, g, b] = hexToRgb(hex).map(v => Math.max(0, Math.min(255, v + delta)));
+      return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+    }
+    function fmtMb(b) {
+      return b ? (b / 1048576).toFixed(1) + " MB" : "";
+    }
+
+    function applyVisualTheme(t) {
+      state.theme = t;
+      const isPaper = t.material === "paper" || Boolean(t.paper && luminance(t.paper) > 0.5);
+      const bg = isPaper ? (t.paper || "#F5EFE6") : (t.tint || "#0E0B0C");
+      const accent = t.accent || "#E5383B";
+      accentRgb = hexToRgb(accent);
+      const root = document.documentElement.style;
+
+      if (isPaper) {
+        root.setProperty("--bg", bg);
+        root.setProperty("--surface", shiftHex(bg, -6));
+        root.setProperty("--surface-2", shiftHex(bg, -13));
+        root.setProperty("--ink", "#2C221E");
+        root.setProperty("--muted", "#685951");
+        root.setProperty("--faint", "#8A7B72");
+        root.setProperty("--border", "rgba(44, 34, 30, 0.14)");
+        root.setProperty("--border-hi", "rgba(44, 34, 30, 0.26)");
+        root.setProperty("--shadow", "0 10px 26px rgba(44, 34, 30, 0.09)");
+        root.setProperty("--inset", "inset 0 1px 0 rgba(255, 255, 255, 0.7)");
+        root.setProperty("--grain-op", "0.055");
+        root.setProperty("--sky-op", "0");
+      } else {
+        const [br, bgc, bb] = hexToRgb(bg);
+        root.setProperty("--bg", bg);
+        root.setProperty("--surface", `rgba(${Math.min(255, br + 12)},${Math.min(255, bgc + 10)},${Math.min(255, bb + 12)},0.86)`);
+        root.setProperty("--surface-2", `rgba(${Math.min(255, br + 22)},${Math.min(255, bgc + 19)},${Math.min(255, bb + 22)},0.92)`);
+        root.setProperty("--ink", "#F3ECEE");
+        root.setProperty("--muted", "#A89FA2");
+        root.setProperty("--faint", "#7B7275");
+        root.setProperty("--border", "rgba(255, 255, 255, 0.09)");
+        root.setProperty("--border-hi", "rgba(255, 255, 255, 0.18)");
+        root.setProperty("--shadow", "0 14px 36px rgba(0, 0, 0, 0.44)");
+        root.setProperty("--inset", "inset 0 1px 0 rgba(255, 255, 255, 0.065)");
+        root.setProperty("--grain-op", "0.025");
+        root.setProperty("--sky-op", "1");
+      }
+      root.setProperty("--accent", accent);
+      root.setProperty("--accent-2", shiftHex(accent, 34));
+      root.setProperty("--accent-soft", `rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},${isPaper ? 0.13 : 0.16})`);
+
+      document.getElementById("pick-accent").value = accent.toLowerCase();
+      document.getElementById("pick-surface").value = bg.toLowerCase();
+      document.getElementById("pick-material").value = t.material || "matte";
+      document.getElementById("active-mat-pill").textContent = `${t.name || "Özel"} · ${t.material || "matte"}`;
+
+      const cr = contrastRatio(bg, isPaper ? "#2C221E" : "#F3ECEE").toFixed(1);
+      document.getElementById("wcag-val").textContent = `${cr}:1 (${cr >= 7 ? "AAA" : cr >= 4.5 ? "AA" : "Düşük"})`;
+      renderSwatches();
+    }
+
+    function renderSwatches() {
+      const box = document.getElementById("swatches");
+      box.innerHTML = "";
+      PRESETS.forEach(p => {
+        const bg = p.paper || p.tint;
+        const active = state.theme &&
+          (state.theme.accent || "").toLowerCase() === p.accent.toLowerCase() &&
+          (state.theme.material || "matte") === p.material;
+        const btn = document.createElement("button");
+        btn.className = "swatch" + (active ? " active" : "");
+        btn.innerHTML = `
+          <span class="sw-l">
+            <span class="chip" style="background:${bg};"><i style="background:${p.accent};"></i></span>
+            <span><span class="sw-t">${p.name}</span><span class="sw-s">${p.sub}</span></span>
+          </span>
+          <span class="badge">${p.material}</span>
+        `;
+        btn.onclick = () => pushTheme({ v: 1, base: p.id === "blood" ? "blood" : "new", name: p.name, accent: p.accent, tint: p.tint, paper: p.paper, material: p.material });
+        box.appendChild(btn);
+      });
+    }
+
+    async function pushTheme(theme) {
+      const res = await fetch("/api/theme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(theme) });
+      const data = await res.json();
+      if (data.ok) {
+        applyVisualTheme(data.theme);
+        showToast(`Tema tüm ekosisteme yayıldı: ${data.theme.name}`);
+      } else showToast("Hata: " + data.error);
+    }
+
+    function renderApps() {
+      const grid = document.getElementById("apps-grid");
+      grid.innerHTML = "";
+      let inst = 0, totalRam = 0;
+      state.apps.forEach(app => {
+        if (app.installed) inst++;
+        if (app.running && app.ramMb) totalRam += app.ramMb;
+        const rel = state.releases[app.id];
+        const cleanCur = (app.version || "").replace(/^v/, "");
+        const cleanTag = (rel?.tag || "").replace(/^v/, "");
+        const hasUpdate = app.installed && cleanTag && cleanCur !== "—" && cleanTag !== cleanCur;
+        const canDownload = Boolean(rel && rel.assetName);
+
+        const stateText = app.running
+          ? `Çalışıyor · ${app.ramMb ?? 0} MB${app.procCount > 1 ? ` (${app.procCount})` : ""}`
+          : app.installed ? "Kurulu · 0 MB" : (canDownload ? `${rel.tag} · ${fmtMb(rel.sizeBytes)}` : "İndirilmeye hazır");
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="c-top">
+            <div class="c-icon">${ICONS[app.id] || ""}</div>
+            <div class="c-title">
+              <b><span class="dot ${app.running ? "live" : app.installed ? "acc" : ""}"></span>${app.name}</b>
+              <span>${app.tagline}</span>
+            </div>
+            <span class="badge ${hasUpdate ? "ok" : ""}">${hasUpdate ? `Yeni ${rel.tag}` : app.badge.split("·")[0].trim()}</span>
+          </div>
+          <p class="c-desc">${app.role}</p>
+          <div class="c-meta">
+            <span>${app.installed ? (cleanCur === "—" ? "Kurulu" : "v" + cleanCur) : (cleanTag ? "v" + cleanTag : app.license)}</span>
+            <strong>${stateText}</strong>
+          </div>
+          <div class="c-actions">
+            ${app.installed
+              ? `<button class="primary" data-launch="${app.id}">${app.running ? "Yeni Pencere" : "Başlat"}</button>`
+              : `<button class="primary" data-install="${app.id}">İndir &amp; Kur</button>`}
+            ${hasUpdate ? `<button data-install="${app.id}">Güncelle</button>` : ""}
+            ${app.id === "moonbrowser" && app.running ? `<button data-trim="1">RAM Kırp</button>` : ""}
+            ${app.running ? `<button class="ghost" data-stop="${app.id}">Durdur</button>` : ""}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("eco-count").textContent = `${inst}/${state.apps.length} Kurulu`;
+      document.getElementById("stat-installed").textContent = `${inst} / ${state.apps.length}`;
+      document.getElementById("stat-ram").textContent = totalRam > 0 ? `${totalRam.toFixed(0)} MB` : "0 MB";
+
+      grid.querySelectorAll("[data-launch]").forEach(b => b.onclick = async () => {
+        const r = await (await fetch("/api/launch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.launch }) })).json();
+        showToast(r.ok ? r.message : r.error);
+        setTimeout(loadStatus, 900);
+      });
+      grid.querySelectorAll("[data-stop]").forEach(b => b.onclick = async () => {
+        const r = await (await fetch("/api/stop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.stop }) })).json();
+        showToast(r.ok ? r.message : r.error);
+        setTimeout(loadStatus, 600);
+      });
+      grid.querySelectorAll("[data-install]").forEach(b => b.onclick = async () => {
+        const orig = b.textContent;
+        b.disabled = true; b.textContent = "İndiriliyor…";
+        const r = await (await fetch("/api/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.install, silent: false }) })).json();
+        b.disabled = false; b.textContent = orig;
+        showToast(r.ok ? r.message : r.error);
+        setTimeout(loadStatus, 2500);
+      });
+      grid.querySelectorAll("[data-trim]").forEach(b => b.onclick = async () => {
+        b.disabled = true;
+        const d = await (await fetch("/api/trim", { method: "POST" })).json();
+        b.disabled = false;
+        showToast(d.ok ? `RAM kırpıldı: ${d.beforeMb} MB → ${d.afterMb} MB` : d.error);
+        setTimeout(loadStatus, 400);
+      });
+    }
+
+    function renderSystem() {
+      const s = state.system || {};
+      document.getElementById("sw-win").classList.toggle("on", Boolean(s.winKeyReplace));
+      document.getElementById("sw-tm").classList.toggle("on", Boolean(s.taskMgrReplace));
+      document.getElementById("sw-guard").classList.toggle("on", Boolean(s.browserRamGuard));
+      document.getElementById("tok-state").textContent = state.hasToken ? "Yerel GitHub token aktif (private repolar açık)" : "Genel (public) mod";
+    }
+
+    async function toggleFlag(key) {
+      const next = { ...state.system, [key]: !state.system[key] };
+      const r = await (await fetch("/api/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) })).json();
+      if (r.ok) {
+        state.system = r.system;
+        renderSystem();
+        showToast("Sistem ayarı kaydedildi ve ekosisteme aktarıldı");
+      }
+    }
+
+    async function loadStatus() {
+      const data = await (await fetch("/api/status")).json();
+      state.apps = data.apps;
+      state.system = data.system;
+      state.hasToken = data.hasToken;
+      state.releases = data.releases || {};
+      document.getElementById("stat-backups").textContent = String(data.backups.count);
+      applyVisualTheme(data.theme);
+      renderApps();
+      renderSystem();
+    }
+
+    async function checkReleases(quiet) {
+      const btn = document.getElementById("btn-check-rel");
+      btn.disabled = true;
+      if (!quiet) btn.textContent = "Denetleniyor…";
+      try {
+        const d = await (await fetch("/api/releases")).json();
+        if (d.ok) {
+          state.releases = d.releases;
+          renderApps();
+          if (!quiet) showToast("GitHub Releases güncellendi");
+        }
+      } catch {
+        if (!quiet) showToast("Güncelleme sunucusuna ulaşılamadı");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Güncellemeleri Denetle";
+      }
+    }
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav button").forEach(x => x.classList.remove("on"));
+        btn.classList.add("on");
+        const tab = btn.dataset.tab;
+        document.getElementById("tab-apps").classList.toggle("hidden", tab !== "apps");
+        document.getElementById("tab-system").classList.toggle("hidden", tab !== "system");
+      };
+    });
+
+    document.getElementById("sw-win").onclick = () => toggleFlag("winKeyReplace");
+    document.getElementById("sw-tm").onclick = () => toggleFlag("taskMgrReplace");
+    document.getElementById("sw-guard").onclick = () => toggleFlag("browserRamGuard");
+    document.getElementById("btn-check-rel").onclick = () => checkReleases(false);
+    document.getElementById("btn-backup").onclick = async () => {
+      const d = await (await fetch("/api/backup", { method: "POST" })).json();
+      showToast(d.ok ? "Ekosistem yedeği alındı" : d.error);
+      loadStatus();
+    };
+    document.getElementById("btn-apply-custom").onclick = () => {
+      const mat = document.getElementById("pick-material").value;
+      const surf = document.getElementById("pick-surface").value.toUpperCase();
+      const acc = document.getElementById("pick-accent").value.toUpperCase();
+      pushTheme({ v: 1, base: "new", name: mat === "paper" ? "Özel Arşiv Kağıdı" : "Özel Mat Tema", accent: acc, tint: mat === "paper" ? null : surf, paper: mat === "paper" ? surf : null, material: mat });
+    };
+    document.getElementById("btn-export").onclick = async () => {
+      const d = await (await fetch("/api/pack/export", { method: "POST" })).json();
+      if (d.ok) {
+        const i = document.getElementById("pack-input");
+        i.value = d.code; i.select();
+        try { await navigator.clipboard.writeText(d.code); } catch {}
+        showToast("Paylaşım kodu üretildi ve kopyalandı");
+      }
+    };
+    document.getElementById("btn-import").onclick = async () => {
+      const code = document.getElementById("pack-input").value.trim();
+      if (!code) return showToast("Önce bir foolmoon://pack/... kodu yapıştırın");
+      const d = await (await fetch("/api/pack/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) })).json();
+      if (d.ok) { applyVisualTheme(d.theme); showToast(`Paket uygulandı: ${d.theme.name}`); }
+      else showToast(d.error);
+    };
+    document.getElementById("btn-tok-save").onclick = async () => {
+      const token = document.getElementById("tok-input").value.trim();
+      const d = await (await fetch("/api/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })).json();
+      if (d.ok) {
+        document.getElementById("tok-input").value = "";
+        state.hasToken = d.hasToken;
+        renderSystem();
+        showToast("Token yerelde kaydedildi, sürümler denetleniyor…");
+        checkReleases(false);
+      }
+    };
+    document.getElementById("btn-tok-clear").onclick = async () => {
+      await fetch("/api/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: "" }) });
+      state.hasToken = false;
+      renderSystem();
+      showToast("Token temizlendi");
+    };
+
+    loadStatus().then(() => {
+      requestAnimationFrame(() => document.body.classList.add("ready"));
+      checkReleases(true);
+    });
+    setInterval(loadStatus, 5000);
+  </script>
+</body>
+</html>
