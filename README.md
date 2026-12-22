@@ -1,5 +1,7 @@
 # MoonHub
 
+> **Retired.** Its work is done by the Apps page of [FoolMoon](https://github.com/zaorenn/foolmoon-launcher) now. The code is kept here to read.
+
 Modular desktop storefront, update center, shared theme studio, and system integration controller for the **FoolMoon Ecosystem**.
 
 Install only the apps you want — every product works standalone and harmonizes automatically when installed side by side:
